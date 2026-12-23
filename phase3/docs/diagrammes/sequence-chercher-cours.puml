@@ -1,0 +1,67 @@
+@startuml sequence-chercher-cours
+' ============================================================
+' D3 — Diagramme de séquence : « Chercher un cours et voir son détail »
+' Cas imposé (MHD). Les lignes de vie sont les classes du code ;
+' les messages sont les méthodes telles qu'elles existent.
+' ============================================================
+title Diagramme de séquence — Chercher un cours (avec panne de Planifium)
+
+actor "Étudiant\n(navigateur)" as ETU
+participant "recherche.js" as JS
+participant "OffreControleur" as OC
+participant "OffreService" as OS
+participant "RepertoireClient" as RC
+participant "PlanifiumHttpClient" as PH
+
+== Recherche (GET /api/cours) ==
+
+ETU -> JS : saisit un sigle ou un mot-clé
+JS -> OC : GET /api/cours?q={terme}
+OC -> OS : rechercherCours(terme)
+OS -> RC : obtenirCours(code)
+
+alt Planifium répond
+    RC -> PH : get("/courses/{code}")
+    PH --> RC : 200, JSON du cours
+else Planifium est muet (panne)
+    RC -> PH : get("/courses/{code}")   [1ʳᵉ tentative, délai 5 s]
+    PH --> RC : IOException
+    RC -> PH : get("/courses/{code}")   [reprise]
+    PH --> RC : IOException
+    RC -> RC : chargerCopie()
+    note right of RC : copie datée renvoyée,\n« donnée périmée » si > 24 h
+end
+
+RC --> OS : Optional<Cours>
+
+OS -> RC : rechercherParNom(terme)
+RC -> PH : get("/courses?name={terme}")
+PH --> RC : 200, liste JSON filtrée par nom
+RC --> OS : List<Cours>
+
+OS --> OC : List<Cours> (dédoublonnée)
+OC --> JS : 200, ResultatRecherche (cours + source)
+JS --> ETU : cartes de cours + bandeau de source
+
+== Voir le détail (GET /api/cours/{sigle}) ==
+
+ETU -> JS : clique sur un cours
+JS -> OC : GET /api/cours/{sigle}?session=A26
+OC -> OS : obtenirCours(sigle)
+OS -> RC : obtenirCours(sigle)
+RC --> OS : Optional<Cours>
+OC -> OS : obtenirHoraires(sigle, session)
+OS -> RC : obtenirHoraire(sigle, session)
+RC -> PH : get("/courses/{sigle}?include_schedule=true&schedule_semester={session}")
+PH --> RC : 200, sections + horaires
+RC --> OS : List<Section>
+OC --> JS : 200, FicheCours (préalables + horaires)
+JS --> ETU : fiche : préalables, horaires, places
+
+alt sigle inconnu
+    JS -> OC : GET /api/cours/{sigle}
+    OC --> JS : 404 — message clair « sigle inconnu »
+    JS --> ETU : affiche « Sigle inconnu »
+end
+
+@enduml

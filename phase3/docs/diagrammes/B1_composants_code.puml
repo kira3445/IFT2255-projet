@@ -1,0 +1,81 @@
+@startuml B1_composants_code
+' ============================================================
+' B1 (C4 niveau 3) mis à jour — composants du conteneur API/Backend,
+' annotés avec les paquets Java réels du code (phase 3).
+' ============================================================
+title B1 — Composants du conteneur API/Backend (avec les paquets du code)
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+package "ca.udem.ift2255.planif.controleur" {
+  [ProfilControleur] as C01
+  [OffreControleur] as C02
+  [DemandeControleur] as C03
+  [PlanControleur] as C04
+}
+
+package "ca.udem.ift2255.planif.service" {
+  [ProfilService] as C05
+  [OffreService] as C06
+  [DemandeService] as C07
+  [PlanService] as C08
+  [ContrainteService] as C09
+}
+
+package "ca.udem.ift2255.planif.client" {
+  interface "Repertoire" as Repertoire
+  [RepertoireClient] as C11
+  [InscriptionClient] as C12
+  [CalendrierClient] as C13
+  [NotificationClient] as C14
+  [PlanifiumHttpClient] as Http
+}
+
+package "ca.udem.ift2255.planif.depot" {
+  [DepotDonnees] as C10
+}
+
+package "ca.udem.ift2255.planif.modele" {
+  [Cours, Section, Session, PlanSession, …] as Modele
+}
+
+cloud "Frontend web\n(HTML/CSS/JS)" as Web
+database "API Planifium" as Planifium
+
+Web --> C01 : REST/JSON
+Web --> C02 : REST/JSON
+Web --> C03 : REST/JSON
+Web --> C04 : REST/JSON
+
+C01 --> C05
+C02 --> C06
+C03 --> C07
+C04 --> C08
+
+C06 --> Repertoire
+C11 ..|> Repertoire
+C11 --> Http : get()
+Http --> Planifium : HTTP GET (délai 5 s, une reprise)
+C11 --> C10 : copie datée
+
+C07 --> C12
+C08 --> C09
+C07 --> C09
+C09 --> C13
+C07 --> C14
+C08 --> C14
+
+C05 --> C10
+C06 --> C10
+C07 --> C10
+C08 --> C10
+C10 --> Modele
+
+legend right
+  Chaque composant de B1 est hébergé dans un paquet du code.
+  C-11 « RepertoireClient » est scindé en l'interface « Repertoire »
+  et son implémentation, pour les bouchons des tests (B3, DS-8).
+endlegend
+@enduml
