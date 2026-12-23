@@ -1,0 +1,26 @@
+# ============================================================
+# Planificateur de session — Docker Compose (D4)
+#   docker compose up --build   → démarre l'application
+#   docker compose run --rm tests → lance les tests dans un conteneur
+# ============================================================
+services:
+  app:
+    build: .
+    volumes:
+      - dossiers:/app/data/dossiers
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PLANIFIUM_API_URL: ${PLANIFIUM_API_URL:-https://planifium-api.onrender.com/api/v1}
+      PLANIFIUM_TIMEOUT_SECONDS: ${PLANIFIUM_TIMEOUT_SECONDS:-5}
+      COPIE_CATALOGUE: ${COPIE_CATALOGUE:-data/catalogue-copie.json}
+      SESSION_PAR_DEFAUT: ${SESSION_PAR_DEFAUT:-A26}
+
+  tests:
+    build:
+      context: .
+      target: builder
+    command: ["mvn", "-B", "test"]
+
+volumes:
+  dossiers:

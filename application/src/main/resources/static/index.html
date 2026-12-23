@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificateur de session — IFT2255</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">Planificateur <em>de session</em></span>
+      </div>
+      <span class="tag">IFT2255 · Phase 3</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Plateforme de planification des études</h1>
+      <p>Explorez l'offre de cours de l'Université de Montréal, consultez les préalables
+         et les horaires, puis construisez votre plan de session.</p>
+    </section>
+
+    <!-- Bandeau d'état de la source de données (Planifium ou copie datée) -->
+    <div id="sourceBanner" class="source-banner hidden" role="status"></div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="recherche">🔍 Chercher un cours</button>
+      <button class="tab" data-tab="ajouter">➕ Ajouter un cours</button>
+      <button class="tab" data-tab="valider">✅ Valider un choix</button>
+      <button class="tab" data-tab="retirer">➖ Retirer un cours</button>
+      <button class="tab" data-tab="releve">📄 Importer un relevé</button>
+      <button class="tab" data-tab="offres">📨 Postuler à une offre</button>
+    </nav>
+
+    <!-- ============ Cas imposé : Chercher un cours (MHD) ============ -->
+    <section class="panel active" id="panel-recherche">
+      <div class="search-bar">
+        <input type="text" id="searchInput"
+               placeholder="Sigle ou mot-clé : IFT2255, génie logiciel, …"
+               autocomplete="off" />
+        <button id="searchBtn" class="btn btn-primary">Rechercher</button>
+      </div>
+      <p class="hint">Exemples : <code>IFT2255</code>, <code>IFT2015</code>, <code>génie logiciel</code>.
+         Un sigle inconnu affiche un message clair.</p>
+
+      <div id="results" class="results-grid">
+        <div class="empty-state">
+          <p>Entrez une recherche pour commencer.</p>
+        </div>
+      </div>
+
+      <div id="fiche" class="fiche hidden"></div>
+    </section>
+
+    <!-- ============ Autres cas (répartis entre les membres) ============ -->
+    <section class="panel" id="panel-ajouter">
+      <div class="empty-state">
+        <p><strong>Ajouter un cours à une session</strong> — cas imposé, repris par Moncef.</p>
+        <p class="muted">Interface branchée sur <code>/api/plan</code> et <code>/api/demandes</code>.</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-valider">
+      <div class="empty-state">
+        <p><strong>Valider un choix de cours</strong> — cas au choix, repris par Michel.</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-retirer">
+      <div class="empty-state">
+        <p><strong>Retirer un cours d'une session</strong> — cas au choix, repris par Michel.</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-releve">
+      <div class="empty-state">
+        <p><strong>Importer un relevé de notes</strong> — cas au choix, repris par Samy.</p>
+      </div>
+    </section>
+    <section class="panel" id="panel-offres">
+      <div class="empty-state">
+        <p><strong>Postuler à une offre d'encadrement</strong> — cas au choix, repris par Samy.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Backend Spring Boot · Frontend web statique · API Planifium</span>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="recherche.js"></script>
+  <script src="profil.js"></script>
+  <script src="demandes.js"></script>
+</body>
+</html>

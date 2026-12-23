@@ -1,0 +1,7 @@
+# Fichiers exclus du contexte de build Docker
+.git
+**/target
+**/.gitignore
+**/*.vpp
+**/*.bak_*
+.idea
