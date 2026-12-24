@@ -1,3 +1,107 @@
+# Planificateur de session (IFT2255, phase 3)
+
+Backend **Spring Boot** (API REST) et **frontend web statique** de la plateforme
+de planification des études. Le backend interroge réellement l'**API Planifium**
+et se comporte correctement quand elle fait défaut (copie datée du catalogue).
+
+## 1. Démarrer l'application
+
+### Avec Docker (un poste qui n'a que Docker)
+
+```bash
+docker compose up --build
+```
+
+Ouvrir ensuite : **http://localhost:8080**
+
+### Sans Docker (Java 17 + Maven)
+
+```bash
+mvn -f phase3/application/pom.xml spring-boot:run
+```
+
+Ouvrir ensuite : **http://localhost:8080**
+
+## 2. Lancer les tests
+
+### Dans le conteneur
+
+```bash
+docker compose run --rm tests
+```
+
+### Sans Docker
+
+```bash
+mvn -f phase3/application/pom.xml test
+```
+
+Les tests unitaires couvrent B3 (style AAA, sans heure réelle ni service externe).
+Cinq tests des cas de consultation : `T14` (`SectionTest`), `T19` et `T22` (`OffreServiceTest`),
+`T20` (`CalculateurChargeTest`), `T23` (`RepertoireClientTest`).
+
+## 3. Variables d'environnement
+
+| Variable | Rôle | Valeur par défaut |
+|---|---|---|
+| `PLANIFIUM_API_URL` | URL de base de l'API Planifium | `https://planifium-api.onrender.com/api/v1` |
+| `PLANIFIUM_TIMEOUT_SECONDS` | Délai maximal d'une requête (H1) | `5` |
+| `COPIE_CATALOGUE` | Fichier de la copie datée du catalogue | `data/catalogue-copie.json` |
+| `SESSION_PAR_DEFAUT` | Session courante (ex. `A26`) | `A26` |
+
+Le fichier d'exemple est **`.env.example`** (copier en `.env` pour l'adapter).
+
+## 4. Les six cas d'utilisation et comment les essayer
+
+Profils de démonstration : **Ana** (`20250001`, a réussi IFT1015, IFT1025 et MAT1400) et **Ben** (`2222222`, aucun cours réussi).
+
+1. **Chercher un cours et voir son détail** (imposé) : onglet « Chercher un cours », saisir `IFT2255`, puis cliquer sur le résultat (préalables, horaires, places). Un sigle inconnu affiche un message clair.
+2. **Ajouter un cours à une session** (imposé) : onglet « Ajouter un cours », session Hiver 2027, saisir `IFT2255`, « Voir les sections », puis « Ajouter ». Ajouter le même cours une deuxième fois est refusé.
+3. **Valider un choix de cours** : onglet « Valider un choix », « Valider mon choix ». Une ligne par règle : valide, avertissement, non vérifié ou bloquant.
+4. **Retirer un cours** : onglet « Retirer un cours », « Retirer » à côté d'un cours, lire les conséquences, puis « Confirmer le retrait ». La session Automne 2026 refuse tout ajout, sa date limite de modification étant passée.
+5. **Importer un relevé de notes** : onglet « Importer un relevé », saisir `IFT1015,A` puis « Enregistrer le relevé ». Une ligne invalide est refusée avec son numéro.
+6. **Postuler à une offre d'encadrement** : onglet « Postuler à une offre », « Postuler » sur « Projet de visualisation ». L'offre « Stage en robotique » est complète.
+
+## 5. Sources des diagrammes de séquence
+
+`phase3/docs/diagrammes/`, fichiers draw.io (`.drawio`) avec leur image PNG :
+
+- `sequence-chercher-un-cours` : « Chercher un cours et voir son détail » ;
+- `sequence-ajouter-un-cours` : « Ajouter un cours à une session » ;
+- `sequence-retirer-un-cours` : « Retirer un cours ».
+
+Le diagramme des composants du code (C4 niveau 3) est `B1_composants_code.png`.
+
+## 6. Endpoints principaux
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/cours?q={terme}` | Recherche par sigle exact ou mot-clé |
+| `GET` | `/api/cours/{sigle}` | Fiche d'un cours (404 si sigle inconnu) |
+| `GET` | `/api/offre?session={code}` | Offre consolidée d'une session |
+| `GET` | `/api/profil/{matricule}` | Profil de la personne étudiante |
+| `GET` | `/api/plan?matricule=&session=` | Plan de session |
+| `POST` | `/api/plans/{matricule}/{session}/cours?codeCours=&idSection=` | Ajouter un cours (422 si refusé) |
+| `GET` | `/api/plans/{matricule}/{session}/suggestions` | Cours suggérés |
+| `GET` | `/api/plans/{matricule}/{session}/validation` | Valider le choix, une ligne par règle |
+| `GET` | `/api/plans/{matricule}/{session}/cours/{code}/apercu-retrait` | Conséquences d'un retrait |
+| `DELETE` | `/api/plans/{matricule}/{session}/cours/{code}` | Retirer un cours (409 si refusé) |
+| `GET` | `/api/demandes?matricule=` | Demandes de la personne étudiante |
+| `GET` | `/api/encadrements` | Offres d'encadrement |
+| `POST` | `/api/demandes?matricule=&idOffre=` | Postuler à une offre |
+
+## 7. Structure du dépôt
+
+```
+Dockerfile, compose.yaml   démarrage et tests avec Docker
+phase3/application/             backend Spring Boot, frontend web et tests
+phase3/docs/               diagrammes, conception raffinée, B3 révisé, tableau des écarts
+```
+
+---
+
+# Historique, phase 1
+
 #  Plateforme de planification des études — projet de session IFT2255 (Automne 2026), Phase 1
 
 

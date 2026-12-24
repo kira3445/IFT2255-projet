@@ -1,7 +1,7 @@
 # Conception raffinée — B1 mis à jour (phase 3)
 
 La phase 3 a confirmé l'architecture de B1 (C4 niveau 3) et l'a précisée avec
-les **paquets réels du code** (`application/src/main/java/ca/udem/ift2255/planif`).
+les **paquets réels du code** (`phase3/application/src/main/java/ca/udem/ift2255/planif`).
 Chaque composant de B1 correspond à un paquet ou à une classe du code.
 
 ## Correspondance B1 → paquets du code

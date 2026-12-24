@@ -1,0 +1,46 @@
+{
+  "dateCopie" : "2026-09-01T10:00:00",
+  "cours" : [ {
+    "id" : "IFT1015",
+    "name" : "Programmation 1",
+    "credits" : 3,
+    "description" : "Introduction à la programmation.",
+    "prerequisite_courses" : null
+  }, {
+    "id" : "IFT1025",
+    "name" : "Programmation 2",
+    "credits" : 3,
+    "description" : "Programmation orientée objet.",
+    "prerequisite_courses" : [ "IFT1015" ]
+  }, {
+    "id" : "IFT2015",
+    "name" : "Structures de données",
+    "credits" : 3,
+    "description" : "Types abstraits pour les structures de données.",
+    "prerequisite_courses" : [ "IFT1025", "IFT1065" ]
+  }, {
+    "id" : "IFT2035",
+    "name" : "Conception et analyse d'algorithmes",
+    "credits" : 3,
+    "description" : "Algorithmique avancée.",
+    "prerequisite_courses" : [ "IFT2015" ]
+  }, {
+    "id" : "IFT2255",
+    "name" : "Génie logiciel",
+    "credits" : 3,
+    "description" : "Introduction au génie logiciel.",
+    "prerequisite_courses" : [ "IFT1025" ]
+  }, {
+    "id" : "MAT1400",
+    "name" : "Calcul 1",
+    "credits" : 3,
+    "description" : "Calcul différentiel et intégral.",
+    "prerequisite_courses" : null
+  }, {
+    "id" : "STT2000",
+    "name" : "Statistique",
+    "credits" : 3,
+    "description" : "Statistique descriptive et inférentielle.",
+    "prerequisite_courses" : null
+  } ]
+}
